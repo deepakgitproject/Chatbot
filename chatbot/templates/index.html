@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperAI</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js" 
+        integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" 
+        crossorigin="anonymous"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #3a3a3a, #1c1c1c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #chatContainer {
+            background-color: #222;
+            border-radius: 12px;
+            box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            position: relative;
+        }
+
+        #chatbox {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding: 20px;
+            border-bottom: 1px solid #444;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+        }
+
+        #chatbox::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chatbox::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        #chatbox::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .botText, .userText {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            max-width: 80%;
+            line-height: 1.5;
+            font-size: 16px;
+            display: inline-block;
+            position: relative;
+        }
+
+        .botText {
+            background: rgba(93, 230, 125, 0.8);
+            align-self: flex-start;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px 20px 20px 5px;
+            padding: 10px 15px;
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        }
+
+        .userText {
+            background: rgba(115, 116, 115, 0.8);
+            align-self: flex-end;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px 20px 5px 20px;
+            padding: 10px 15px;
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        }
+
+        #userInput {
+            display: flex;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            align-items: center;
+            border-radius: 25px;
+            margin: 10px;
+        }
+
+        #textInput {
+            width: 85%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #555;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #444;
+            color: white;
+        }
+
+        #textInput:focus {
+            border-color: #2f88cc;
+        }
+
+        #buttonInput {
+            width: 55px;
+            height: 55px;
+            margin-left: 50px;
+            background: linear-gradient(135deg, #4A90E2, #2563eb);
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #buttonInput:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.1);
+        }
+
+        #buttonInput::before {
+            content: '\2192'; /* Rightward arrow symbol */
+            font-size: 24px;
+            font-weight: bold;
+            color: black;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            font-style: italic;
+            color: gray;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, blue, purple, red);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 48px;
+            font-weight: bold;
+            font-family: cursive;
+        }
+    </style>
+    <script>
+        document.addEventListener("mousemove", function (e) {
+            const chatContainer = document.getElementById("chatContainer");
+            const rect = chatContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            chatContainer.style.setProperty("--mouse-x", `${x}px`);
+            chatContainer.style.setProperty("--mouse-y", `${y}px`);
+            
+            chatContainer.style.setProperty("transform", `translate(${(x - rect.width / 2) * 0.02}px, ${(y - rect.height / 2) * 0.02}px)`);
+        });
+    </script>
+</head>
+<body>
+    <div id="chatContainer">
+        <h1 class="gradient-text">Welcome to Hyper AI</h1>
+        <div id="chatbox">
+            <p class="botText"><span>Hyper AI</span></p>
+        </div>
+        <div id="userInput">
+            <input id="textInput" type="text" name="userMessage" placeholder="Type your message" />
+            <button id="buttonInput"></button>
+        </div>
+    </div>
+
+    <script>
+        function getUserResponse() {
+            var userText = $('#textInput').val().trim();
+            if (!userText) return;
+
+            var userHTML = "<p class='userText'><span>" + userText + "</span></p>";
+            $('#textInput').val("");
+            $('#chatbox').append(userHTML);
+
+            // Smooth scrolling to the latest message
+            $('#chatbox').stop().animate({ scrollTop: $('#chatbox')[0].scrollHeight }, 500);
+
+            var loadingHTML = "<p class='botText loading'>ChatBot is typing...</p>";
+            $('#chatbox').append(loadingHTML);
+
+            setTimeout(function () {
+                $.get("/get", { userMessage: userText }).done(function (data) {
+                    $('.loading').remove();
+                    var botHTML = "<p class='botText'> <span>" + data + "</span></p>";
+                    $('#chatbox').append(botHTML);
+                    $('#chatbox').stop().animate({ scrollTop: $('#chatbox')[0].scrollHeight }, 500);
+                });
+            }, 1000);
+        }
+
+        $("#textInput").keypress(function (e) {
+            if (e.which == 13) {
+                getUserResponse();
+            }
+        });
+
+        $('#buttonInput').click(function () {
+            getUserResponse();
+        });
+    </script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperAI</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .phone {
+            width: 380px;
+            height: 700px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(25px);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .notch {
+            width: 160px;
+            height: 25px;
+            background: black;
+            border-radius: 12px;
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        #chatContainer {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            padding-top: 50px;
+        }
+
+        #chatbox {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 15px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .botText, .userText {
+            padding: 12px;
+            border-radius: 15px;
+            max-width: 75%;
+            font-size: 16px;
+            position: relative;
+            animation: popIn 0.3s ease-in-out;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .botText {
+            background: rgba(74, 144, 226, 0.8);
+            align-self: flex-start;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.5);
+        }
+
+        .userText {
+            background: rgba(50, 168, 82, 0.8);
+            align-self: flex-end;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 10px rgba(50, 168, 82, 0.5);
+        }
+
+        #userInput {
+            display: flex;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            align-items: center;
+            border-radius: 25px;
+            margin: 10px;
+        }
+
+        #textInput {
+            flex-grow: 1;
+            padding: 15px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: 0.3s;
+            font-size: 16px;
+        }
+
+        #textInput:focus {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        #buttonInput {
+            width: 55px;
+            height: 55px;
+            margin-left: 10px;
+            background: linear-gradient(135deg, #4A90E2, #2563eb);
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0px 2px 15px rgba(74, 144, 226, 0.6);
+        }
+
+        #buttonInput:hover {
+            background: linear-gradient(135deg, #5aa5f2, #3381f0);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="notch"></div>
+        <div id="chatContainer">
+            <div id="chatbox"></div>
+            <div id="userInput">
+                <input id="textInput" type="text" placeholder="Type your message..." />
+                <button id="buttonInput">&#10148;</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        function getUserResponse() {
+            var userText = $('#textInput').val();
+            if (!userText.trim()) return;
+
+            var userHTML = "<p class='userText'><span>" + userText + "</span></p>";
+            $('#textInput').val("");
+            $('#chatbox').append(userHTML);
+            $('#chatbox').scrollTop($('#chatbox')[0].scrollHeight);
+
+            setTimeout(function() {
+                $.get("/get", { userMessage: userText }).done(function(data) {
+                    var botHTML = "<p class='botText'><span>" + data + "</span></p>";
+                    $('#chatbox').append(botHTML);
+                    $('#chatbox').scrollTop($('#chatbox')[0].scrollHeight);
+                });
+            }, 1000);
+        }
+
+        $("#textInput").keypress(function (e) {
+            if (e.which == 13) getUserResponse();
+        });
+
+        $('#buttonInput').click(function () {
+            getUserResponse();
+        });
+    </script>
+</body>
+</html>
